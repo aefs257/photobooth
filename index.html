@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Photobooth Online — 50 Tema, Gratis di Browser</title>
-<meta name="description" content="Photobooth online gratis dengan 50 tema: pernikahan, sahabat, keluarga, ulang tahun, dan anak. Ambil foto, pilih tema, simpan strip atau print 4R. Tanpa aplikasi, tanpa upload.">
-<meta property="og:title" content="Photobooth Online — 50 Tema, Gratis di Browser">
-<meta property="og:description" content="Pernikahan, sahabat, keluarga, ulang tahun, dan anak. Siap cetak strip dan 4R.">
+<title>Photobooth Online — 60 Tema, Gratis di Browser</title>
+<meta name="description" content="Photobooth online gratis dengan 60 tema: pernikahan, sahabat, keluarga, ulang tahun, anak, dan lari. Ambil foto, pilih tema, simpan strip atau print 4R. Tanpa aplikasi, tanpa upload.">
+<meta property="og:title" content="Photobooth Online — 60 Tema, Gratis di Browser">
+<meta property="og:description" content="Pernikahan, sahabat, keluarga, ulang tahun, anak, dan lari. Siap cetak strip dan 4R.">
 <meta property="og:image" content="assets/pernikahan.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -31,7 +31,7 @@ h3{font-size:20px}
 .facts li::before{content:"✓ ";color:var(--acc);font-weight:700}
 section{padding:26px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
-@media(min-width:1000px){.five{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:1000px){.six{grid-template-columns:repeat(3,minmax(0,1fr))}.five{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;transition:transform .15s,box-shadow .15s}
 .card:hover{transform:translateY(-3px);box-shadow:0 14px 30px -16px rgba(40,15,5,.4)}
 .card img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:var(--line)}
@@ -52,7 +52,7 @@ footer{padding:30px 0 40px;color:var(--mute);font-size:14px;border-top:1px solid
 <main class="wrap">
   <div class="hero">
     <div>
-      <h1>Photobooth online dengan 50 tema</h1>
+      <h1>Photobooth online dengan 60 tema</h1>
       <p>Pilih acaranya, ambil foto dengan hitung mundur, lalu simpan strip foto atau print 4R yang siap dicetak. Semua berjalan di browser HP, tablet, atau laptop.</p>
       <a class="btn" href="#photobooth">Pilih photobooth</a>
       <ul class="facts"><li>Gratis tanpa batas</li><li>Tanpa install aplikasi</li><li>Foto tidak diunggah ke server</li><li>Siap cetak 4×6 inci</li></ul>
@@ -64,12 +64,13 @@ footer{padding:30px 0 40px;color:var(--mute);font-size:14px;border-top:1px solid
 
   <section id="photobooth">
     <h2>Photobooth</h2>
-    <div class="grid five">
+    <div class="grid six">
       <a class="card" href="pernikahan/"><img src="assets/pernikahan.jpg" alt="Contoh tema photobooth pernikahan" loading="lazy"><div><span class="tag">10 tema</span><h3>Pernikahan</h3><p>Klasik emas, rustic, boho, adat Jawa, songket, akad islami, dan lainnya.</p></div></a>
       <a class="card" href="sahabat/"><img src="assets/sahabat.jpg" alt="Contoh tema photobooth sahabat" loading="lazy"><div><span class="tag">10 tema</span><h3>Sahabat</h3><p>Scrapbook, groovy 70-an, Y2K, senja, ngopi, piknik, papan tulis, bioskop.</p></div></a>
       <a class="card" href="keluarga/"><img src="assets/keluarga.jpg" alt="Contoh tema photobooth keluarga" loading="lazy"><div><span class="tag">10 tema</span><h3>Keluarga</h3><p>Lebaran, Natal, Imlek, pohon keluarga, album jadul, liburan, batik.</p></div></a>
       <a class="card" href="ulang-tahun/"><img src="assets/ulang-tahun.jpg" alt="Contoh tema photobooth ulang tahun" loading="lazy"><div><span class="tag">10 tema</span><h3>Ulang tahun</h3><p>Balon, unicorn, glamor emas, kue, angkasa, disko, sepak bola.</p></div></a>
       <a class="card" href="anak/"><img src="assets/anak.jpg" alt="Contoh tema photobooth anak dengan maskot kartun" loading="lazy"><div><span class="tag">10 tema + maskot</span><h3>Anak</h3><p>Superhero, kerajaan es, dinosaurus, laut, astronot, bajak laut, dan maskot lucu.</p></div></a>
+      <a class="card" href="lari/"><img src="assets/lari.jpg" alt="Contoh tema photobooth lari dan car free day" loading="lazy"><div><span class="tag">10 tema</span><h3>Lari &amp; CFD</h3><p>Garis finish, nomor dada, neon night run, car free day, medali, fun run warna.</p></div></a>
     </div>
   </section>
 

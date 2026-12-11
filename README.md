@@ -1,6 +1,6 @@
 # Photobooth Online
 
-Photobooth gratis di browser dengan 50 tema, plus dua alat edit foto.
+Photobooth gratis di browser dengan 60 tema, plus dua alat edit foto.
 
 | Halaman | Isi |
 |---|---|
@@ -9,6 +9,7 @@ Photobooth gratis di browser dengan 50 tema, plus dua alat edit foto.
 | `/keluarga/` | 10 tema keluarga |
 | `/ulang-tahun/` | 10 tema ulang tahun |
 | `/anak/` | 10 tema kartun anak + maskot original + stiker sendiri |
+| `/lari/` | 10 tema lari & car free day + logo acara/sponsor |
 | `/ruang-gelap/` | Preset warna film untuk foto & video |
 | `/wisuda/` | Edit foto & video wisuda |
 
