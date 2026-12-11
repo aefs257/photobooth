@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Photobooth Online — 50 Tema, Gratis di Browser</title>
+<meta name="description" content="Photobooth online gratis dengan 50 tema: pernikahan, sahabat, keluarga, ulang tahun, dan anak. Ambil foto, pilih tema, simpan strip atau print 4R. Tanpa aplikasi, tanpa upload.">
+<meta property="og:title" content="Photobooth Online — 50 Tema, Gratis di Browser">
+<meta property="og:description" content="Pernikahan, sahabat, keluarga, ulang tahun, dan anak. Siap cetak strip dan 4R.">
+<meta property="og:image" content="assets/pernikahan.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8f2,#16120f);--card:light-dark(#ffffff,#221c18);--ink:light-dark(#2b1f18,#f8eee6);--mute:light-dark(#76655a,#b9a698);--line:light-dark(#f0e1d4,#3a2f28);--acc:#e8573a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:Fredoka,Montserrat,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,6vw,58px);text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:16px}
+h3{font-size:20px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,16px)}
+.hero{padding:44px 0 28px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.hero p{color:var(--mute);font-size:17px;max-width:52ch;margin:14px 0 22px}
+.strips{display:flex;gap:12px;justify-content:center;align-items:flex-end}
+.strips img{width:30%;border-radius:4px;box-shadow:0 20px 40px -18px rgba(40,15,5,.5)}
+.strips img:nth-child(1){transform:rotate(-5deg)}.strips img:nth-child(3){transform:rotate(5deg)}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:14px;background:var(--acc);color:#fff;font-weight:700;text-decoration:none}
+.btn:focus-visible,.card:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--mute);font-size:14px;margin-top:16px;padding:0;list-style:none}
+.facts li::before{content:"✓ ";color:var(--acc);font-weight:700}
+section{padding:26px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+@media(min-width:1000px){.five{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 30px -16px rgba(40,15,5,.4)}
+.card img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:var(--line)}
+.card.wide img{aspect-ratio:4/3;object-fit:cover}
+.card div{padding:14px 16px 16px}
+.card p{margin:6px 0 0;font-size:14px;color:var(--mute)}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--acc);margin-bottom:6px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;counter-reset:s}
+.how div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.how div::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;margin-bottom:8px}
+.how p{margin:4px 0 0;font-size:14px;color:var(--mute)}
+footer{padding:30px 0 40px;color:var(--mute);font-size:14px;border-top:1px solid var(--line);margin-top:20px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.strips{order:-1}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <h1>Photobooth online dengan 50 tema</h1>
+      <p>Pilih acaranya, ambil foto dengan hitung mundur, lalu simpan strip foto atau print 4R yang siap dicetak. Semua berjalan di browser HP, tablet, atau laptop.</p>
+      <a class="btn" href="#photobooth">Pilih photobooth</a>
+      <ul class="facts"><li>Gratis tanpa batas</li><li>Tanpa install aplikasi</li><li>Foto tidak diunggah ke server</li><li>Siap cetak 4×6 inci</li></ul>
+    </div>
+    <div class="strips" aria-hidden="true">
+      <img src="assets/pernikahan.jpg" alt=""><img src="assets/ulang-tahun.jpg" alt=""><img src="assets/anak.jpg" alt="">
+    </div>
+  </div>
+
+  <section id="photobooth">
+    <h2>Photobooth</h2>
+    <div class="grid five">
+      <a class="card" href="pernikahan/"><img src="assets/pernikahan.jpg" alt="Contoh tema photobooth pernikahan" loading="lazy"><div><span class="tag">10 tema</span><h3>Pernikahan</h3><p>Klasik emas, rustic, boho, adat Jawa, songket, akad islami, dan lainnya.</p></div></a>
+      <a class="card" href="sahabat/"><img src="assets/sahabat.jpg" alt="Contoh tema photobooth sahabat" loading="lazy"><div><span class="tag">10 tema</span><h3>Sahabat</h3><p>Scrapbook, groovy 70-an, Y2K, senja, ngopi, piknik, papan tulis, bioskop.</p></div></a>
+      <a class="card" href="keluarga/"><img src="assets/keluarga.jpg" alt="Contoh tema photobooth keluarga" loading="lazy"><div><span class="tag">10 tema</span><h3>Keluarga</h3><p>Lebaran, Natal, Imlek, pohon keluarga, album jadul, liburan, batik.</p></div></a>
+      <a class="card" href="ulang-tahun/"><img src="assets/ulang-tahun.jpg" alt="Contoh tema photobooth ulang tahun" loading="lazy"><div><span class="tag">10 tema</span><h3>Ulang tahun</h3><p>Balon, unicorn, glamor emas, kue, angkasa, disko, sepak bola.</p></div></a>
+      <a class="card" href="anak/"><img src="assets/anak.jpg" alt="Contoh tema photobooth anak dengan maskot kartun" loading="lazy"><div><span class="tag">10 tema + maskot</span><h3>Anak</h3><p>Superhero, kerajaan es, dinosaurus, laut, astronot, bajak laut, dan maskot lucu.</p></div></a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Edit foto</h2>
+    <div class="grid">
+      <a class="card wide" href="ruang-gelap/"><img src="assets/ruang-gelap.jpg" alt="Contoh preset film" loading="lazy"><div><span class="tag">10 preset film</span><h3>Ruang Gelap</h3><p>Warna ala rol film untuk foto dan video, dengan geser sebelum/sesudah dan poster before/after.</p></div></a>
+      <a class="card wide" href="wisuda/"><img src="assets/wisuda.jpg" alt="Contoh edit foto wisuda" loading="lazy"><div><span class="tag">9 gaya + stiker</span><h3>Studio Wisuda</h3><p>Bingkai polaroid, caption, cap tanggal, dan stiker untuk foto dan video wisuda.</p></div></a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cara pakai di acara</h2>
+    <div class="how">
+      <div><h3>Pilih acara &amp; tema</h3><p>Buka photobooth sesuai acara, pilih tema, isi nama dan tanggal.</p></div>
+      <div><h3>Mulai sesi foto</h3><p>Tekan "Mulai sesi foto". Kamera menghitung mundur 3 detik untuk setiap foto.</p></div>
+      <div><h3>Simpan &amp; cetak</h3><p>Simpan strip, atau print 4R berisi 2 strip untuk dipotong dan dibagikan ke tamu.</p></div>
+      <div><h3>Tamu berikutnya</h3><p>Tekan "Sesi baru". Pakai laptop atau tablet dengan layar penuh supaya seperti booth sungguhan.</p></div>
+    </div>
+  </section>
+
+  <footer>Semua foto diproses di perangkat kamu dan tidak dikirim ke server mana pun.</footer>
+</main>
+</body>
+</html>
