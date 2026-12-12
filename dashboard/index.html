@@ -196,9 +196,90 @@ label.f input,label.f select{background:var(--card2);border:1px solid var(--line
 @media(max-width:640px){#recent th:nth-child(2),#recent td:nth-child(2){display:none}}
 @media(max-width:520px){.kpis{grid-template-columns:minmax(0,1fr)}.form-grid{grid-template-columns:1fr}.item{grid-template-columns:minmax(0,1fr) 60px 32px}.item .ip{display:none}h1{font-size:24px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ================= Glass bubble theme ================= */
+:root{
+  --bg:#eef1f8;--card:rgba(255,255,255,.5);--card2:rgba(110,120,165,.11);--ink:#14161f;--mute:#555b6e;--line:rgba(105,115,160,.22);
+  --dark:rgba(18,20,34,.74);--dark-ink:#f5f6fb;--dark-mute:#a9aec2;--dark-line:rgba(255,255,255,.13);
+  --glass-b:rgba(255,255,255,.75);--glass-hi:rgba(255,255,255,.85);
+  --glass-sh:0 12px 40px -14px rgba(45,55,100,.28),0 2px 6px -2px rgba(45,55,100,.08);
+  --gloss:linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.08) 38%,rgba(255,255,255,0) 60%);
+  --bubble-ink:linear-gradient(180deg,#454b66 0%,#1b1e2c 55%,#11131d 100%);
+  --bubble-ink-c:#fff;--input:rgba(255,255,255,.55);--dlg:rgba(250,251,255,.78);--blob-o:.7;
+}
+:root[data-theme="dark"]{
+  --bg:#0a0c16;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.075);--ink:#eef0f7;--mute:#a3a8bb;--line:rgba(255,255,255,.11);
+  --dark:rgba(6,8,18,.55);--dark-ink:#f5f6fb;--dark-mute:#a3a8bb;--dark-line:rgba(255,255,255,.12);
+  --glass-b:rgba(255,255,255,.14);--glass-hi:rgba(255,255,255,.18);
+  --glass-sh:0 16px 50px -16px rgba(0,0,0,.7);
+  --gloss:linear-gradient(180deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,.02) 40%,rgba(255,255,255,0) 60%);
+  --bubble-ink:linear-gradient(180deg,#ffffff 0%,#e6e9f3 60%,#cfd4e3 100%);
+  --bubble-ink-c:#11131d;--input:rgba(255,255,255,.07);--dlg:rgba(22,24,38,.78);--blob-o:.38;
+}
+body{background:var(--bg)}
+/* background blobs + floating glass bubbles */
+.bubbles{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bubbles .blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:var(--blob-o);animation:drift 26s ease-in-out infinite alternate}
+.blob.b1{width:46vw;height:46vw;left:-10vw;top:-12vw;background:radial-gradient(circle,#ff9fd6,#ff9fd600 70%)}
+.blob.b2{width:42vw;height:42vw;right:-8vw;top:-6vw;background:radial-gradient(circle,#86b8ff,#86b8ff00 70%);animation-delay:-6s}
+.blob.b3{width:38vw;height:38vw;left:30vw;top:30vh;background:radial-gradient(circle,#b9a2ff,#b9a2ff00 70%);animation-delay:-12s}
+.blob.b4{width:40vw;height:40vw;left:-6vw;bottom:-16vw;background:radial-gradient(circle,#7eeccd,#7eeccd00 70%);animation-delay:-3s}
+.blob.b5{width:36vw;height:36vw;right:-6vw;bottom:-12vw;background:radial-gradient(circle,#ffc78f,#ffc78f00 70%);animation-delay:-9s}
+.bubbles .orb{position:absolute;border-radius:50%;
+  background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95) 0 6%,rgba(255,255,255,.35) 14%,rgba(255,255,255,.06) 42%,rgba(160,150,255,.12) 70%,rgba(255,170,220,.22) 100%);
+  border:1px solid rgba(255,255,255,.55);
+  box-shadow:inset -10px -14px 26px rgba(120,130,255,.22),inset 8px 8px 16px rgba(255,255,255,.45),0 18px 40px -18px rgba(60,70,140,.35);
+  animation:float 18s ease-in-out infinite alternate}
+.orb.o1{width:150px;height:150px;left:6vw;top:58vh}
+.orb.o2{width:90px;height:90px;right:12vw;top:16vh;animation-delay:-5s;animation-duration:15s}
+.orb.o3{width:210px;height:210px;right:-40px;top:62vh;animation-delay:-9s;animation-duration:22s}
+.orb.o4{width:56px;height:56px;left:44vw;top:9vh;animation-delay:-2s;animation-duration:13s}
+.orb.o5{width:110px;height:110px;left:52vw;bottom:-30px;animation-delay:-7s}
+:root[data-theme="dark"] .bubbles .orb{opacity:.45}
+@keyframes drift{to{transform:translate(4vw,3vh) scale(1.08)}}
+@keyframes float{50%{transform:translateY(-28px) translateX(10px)}to{transform:translateY(8px) translateX(-6px)}}
+@media(prefers-reduced-motion:reduce){.bubbles *{animation:none!important}}
+
+/* glass surfaces */
+.card,nav,.seg,.pill,.btn:not(.dark),.circle,.yrs,.notice,.brand input:hover,#invSettings,.doc-btn{
+  background:var(--gloss),var(--card);
+  -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
+  border:1px solid var(--glass-b);
+  box-shadow:var(--glass-sh),inset 0 1px 0 var(--glass-hi);
+}
+.card{border-radius:26px}
+.notice{border-style:solid}
+.card.is-dark{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 45%),var(--dark);border-color:rgba(255,255,255,.16);box-shadow:var(--glass-sh),inset 0 1px 0 rgba(255,255,255,.22)}
+.btn.ghost{background:var(--gloss),var(--card)}
+.btn{transition:transform .15s,box-shadow .15s}
+.btn:hover{filter:none;transform:translateY(-1px)}
+.btn.dark,nav button[aria-current="page"],.brand-logo,.side button.primary{
+  background:var(--bubble-ink);color:var(--bubble-ink-c);border:1px solid rgba(255,255,255,.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -6px 12px rgba(0,0,0,.18),0 8px 20px -8px rgba(20,25,60,.55)}
+nav button[aria-current="page"] .count{background:rgba(127,127,140,.28);color:inherit}
+.seg button[aria-pressed="true"],.yrs button[aria-pressed="true"]{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.6));color:#14161f;box-shadow:0 4px 12px -4px rgba(40,50,100,.3),inset 0 1px 0 #fff}
+:root[data-theme="dark"] .seg button[aria-pressed="true"],:root[data-theme="dark"] .yrs button[aria-pressed="true"]{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.08));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.side{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 40%),var(--dark);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);border:1px solid rgba(255,255,255,.16);box-shadow:0 18px 40px -16px rgba(20,25,60,.6),inset 0 1px 0 rgba(255,255,255,.2)}
+.side .tip{background:var(--dark);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.side button.primary{background:linear-gradient(180deg,#fff,#dfe3ef);color:#14161f}
+.filters input,.filters select,td input,td select,label.f input,label.f select,.item select,.item input,#invSettings textarea,.target-row input{background:var(--input);border:1px solid var(--glass-b)}
+.card.is-dark .target-row input{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.14)}
+.bar-track{background:var(--card2)}
+.bar-fill{background:var(--bubble-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.tag{backdrop-filter:blur(6px)}
+.tt{background:rgba(18,20,34,.86);color:#fff;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.15)}
+dialog{background:var(--dlg);-webkit-backdrop-filter:blur(30px) saturate(170%);backdrop-filter:blur(30px) saturate(170%);border:1px solid var(--glass-b);border-radius:28px}
+dialog::backdrop{background:rgba(20,24,45,.28);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.inv-stage{background:var(--card2);border:1px solid var(--line)}
+th{border-bottom-color:var(--line)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root{--card:rgba(255,255,255,.88);--dlg:#fbfbfe}
+  :root[data-theme="dark"]{--card:rgba(30,32,46,.92);--dlg:#1a1c2a}
+}
 </style>
 </head>
 <body>
+<div class="bubbles" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="blob b4"></i><i class="blob b5"></i><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i><i class="orb o4"></i><i class="orb o5"></i></div>
 <div class="app">
   <header>
     <div class="brand"><div class="brand-logo" id="logo">T</div><label class="sr" for="storeName">Nama toko</label><input id="storeName" value="Toko Saya" title="Klik untuk ganti nama toko"></div>
