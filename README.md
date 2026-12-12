@@ -2,6 +2,10 @@
 
 Photobooth gratis di browser dengan 60 tema, plus dua alat edit foto.
 
+Alamat: **https://maepmalop-photobooth.biz.id/**
+
+Dashboard jualan ada di repo terpisah: [aefs257/dashboard-jualan](https://github.com/aefs257/dashboard-jualan) (alamat: https://app.maepmalop-photobooth.biz.id/).
+
 | Halaman | Isi |
 |---|---|
 | `/pernikahan/` | 10 tema pernikahan |
