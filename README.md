@@ -1,6 +1,6 @@
 # Photobooth Online
 
-Photobooth gratis di browser dengan 60 tema, plus dua alat edit foto.
+Photobooth gratis di browser dengan 70 tema, plus dua alat edit foto.
 
 Alamat: **https://maepmalop-photobooth.biz.id/**
 
@@ -14,6 +14,7 @@ Dashboard jualan ada di repo terpisah: [aefs257/dashboard-jualan](https://github
 | `/ulang-tahun/` | 10 tema ulang tahun |
 | `/anak/` | 10 tema kartun anak + maskot original + stiker sendiri |
 | `/lari/` | 10 tema lari & car free day + logo acara/sponsor |
+| `/umroh/` | 10 tema umroh & haji (Ka'bah, Nabawi, ihram, gurun, boarding pass) + logo Elharamain Wisata |
 | `/ruang-gelap/` | Preset warna film untuk foto & video |
 | `/wisuda/` | Edit foto & video wisuda |
 
