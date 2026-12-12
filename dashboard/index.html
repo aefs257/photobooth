@@ -161,6 +161,25 @@ label.f input,label.f select{background:var(--card2);border:1px solid var(--line
 .dlg-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 .total{font-size:18px;font-weight:600}
 
+.act{white-space:nowrap;text-align:right}
+.doc-btn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px 5px 9px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:5px;color:var(--ink)}
+.doc-btn:hover{background:var(--card2)}
+.doc-btn svg{width:15px;height:15px}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-top:14px}
+#invDlg{width:min(1000px,96vw)}
+.inv-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px}
+.inv-stage{background:var(--card2);border-radius:16px;padding:16px;display:grid;place-items:start center;max-height:72vh;overflow:auto}
+.inv-canvas{width:100%;height:auto;display:block;box-shadow:0 10px 30px -12px rgba(0,0,0,.35);border-radius:4px;background:#fff}
+#invPreview[data-type="struk"] .inv-canvas{max-width:260px}
+.inv-side{display:flex;flex-direction:column;gap:14px}
+.inv-actions{display:flex;flex-direction:column;gap:8px}
+.inv-actions .btn{justify-content:center;padding:11px 16px}
+#invSettings{border:1px solid var(--line);border-radius:14px;padding:4px 14px}
+#invSettings summary{cursor:pointer;padding:10px 0;font-weight:600}
+#invSettings .form-grid{grid-template-columns:1fr;gap:10px;padding-bottom:12px}
+#invSettings textarea{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;color:var(--ink);font:inherit;resize:vertical;min-height:56px}
+.warn{background:#fef0c7;color:#7a3e00;border-radius:10px;padding:8px 12px;font-size:12.5px}
+@media(max-width:760px){.inv-grid{grid-template-columns:minmax(0,1fr)}.inv-stage{max-height:50vh}.doc-btn span{display:none}.doc-btn{padding:6px}}
 .view[hidden]{display:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
@@ -304,8 +323,41 @@ label.f input,label.f select{background:var(--card2);border:1px solid var(--line
     <datalist id="custList"></datalist>
     <div class="items" id="items"></div>
     <button type="button" class="btn ghost" id="addItem">+ Tambah barang</button>
+    <label class="chk"><input type="checkbox" id="openInvAfter" checked> Buka invoice/kuitansi setelah disimpan</label>
     <div class="dlg-foot"><div><span class="muted" style="font-size:12px">Total</span><div class="total" id="dlgTotal">Rp0</div></div><div style="display:flex;gap:8px"><button type="button" class="btn ghost" id="cancelOrder">Batal</button><button class="btn dark" value="save">Simpan</button></div></div>
   </form>
+</dialog>
+
+<dialog id="invDlg" aria-labelledby="invH">
+  <div class="dlg">
+    <div class="card-head" style="margin-bottom:14px"><div><h2 id="invH" style="margin:0;font-size:18px">Invoice &amp; kuitansi</h2><div class="muted" id="invTitle" style="font-size:13px"></div></div><button class="icon-btn" id="invClose" aria-label="Tutup" style="font-size:18px">✕</button></div>
+    <div class="inv-grid">
+      <div class="inv-stage" id="invPreview"></div>
+      <div class="inv-side">
+        <div><div class="muted" style="font-size:12.5px;font-weight:500;margin-bottom:6px">Pilih jenis dokumen</div>
+          <div class="seg" id="invTypes" role="group" aria-label="Jenis dokumen" style="background:var(--card2)"><button data-type="invoice" aria-pressed="true">Invoice</button><button data-type="kuitansi" aria-pressed="false">Kuitansi</button><button data-type="struk" aria-pressed="false">Struk</button></div>
+        </div>
+        <div class="warn" id="invWarn" hidden>Pesanan ini belum lunas. Kuitansi biasanya diberikan setelah pembayaran diterima.</div>
+        <div class="inv-actions">
+          <button class="btn dark" id="invPdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>Download PDF</button>
+          <button class="btn ghost" id="invPng">Download gambar (PNG)</button>
+          <button class="btn ghost" id="invShare" hidden>Bagikan (WhatsApp, dll.)</button>
+        </div>
+        <details id="invSettings">
+          <summary>Data toko di dokumen</summary>
+          <div class="form-grid">
+            <label class="f">Alamat toko<textarea id="inv_addr" rows="2" placeholder="Jl. Contoh No. 1, Kota"></textarea></label>
+            <label class="f">No. telepon / WhatsApp<input id="inv_phone" placeholder="0812-xxxx-xxxx"></label>
+            <label class="f">Info pembayaran<textarea id="inv_pay" rows="3" placeholder="Transfer BCA 1234567890 a.n. Nama Toko"></textarea></label>
+            <label class="f">Catatan / ucapan<input id="inv_note" placeholder="Terima kasih telah berbelanja!"></label>
+            <label class="f">Kota (untuk kuitansi)<input id="inv_city" placeholder="Jakarta"></label>
+            <label class="f">Nama penanda tangan (kuitansi)<input id="inv_signer" placeholder="Nama pemilik/kasir"></label>
+          </div>
+        </details>
+        <p class="muted" style="font-size:12px;margin:0">Data toko disimpan dan dipakai untuk semua dokumen berikutnya.</p>
+      </div>
+    </div>
+  </div>
 </dialog>
 
 <script>
@@ -360,7 +412,7 @@ function seed(){
       orders.push({id:"INV-"+(no++), d:ds, ch: rnd() < .38 + .12*t ? "online" : "toko", c: custs[Math.floor(rnd()*rnd()*custs.length)], it, st});
     }
   }
-  return {store:"Toko Saya", target:45000000, products, orders, demo:true};
+  return {store:"Toko Saya", target:45000000, products, orders, demo:true, inv:{addr:"Jl. Contoh Raya No. 12, Bandung", phone:"0812-3456-7890", pay:"Transfer BCA 1234567890 a.n. Toko Saya\nQRIS tersedia di kasir", city:"Bandung", signer:"Toko Saya"}};
 }
 function blank(){ return {store:"Toko Saya", target:30000000, products:[], orders:[], demo:false}; }
 function load(){ try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.orders)) return d; } catch(e){} return seed(); }
@@ -538,13 +590,13 @@ function orderRow(o, del){
   const st = {lunas:"Lunas",proses:"Diproses",batal:"Batal"}[o.st];
   return `<tr><td><b style="font-weight:600">${esc(o.c)}</b><div class="muted" style="font-size:12px">${o.id} · ${fmtDate(o.d)}</div></td><td style="max-width:280px"><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(names)}</span></td><td><span class="ch"><i class="sw" style="background:var(--${o.ch==="online"?"s1":"s2"})"></i>${o.ch==="online"?"Online":"Toko"}</span></td>` +
     (del ? `<td><select data-st="${o.id}" aria-label="Status ${o.id}"><option value="lunas"${o.st==="lunas"?" selected":""}>Lunas</option><option value="proses"${o.st==="proses"?" selected":""}>Diproses</option><option value="batal"${o.st==="batal"?" selected":""}>Batal</option></select></td>` : `<td><span class="tag ${o.st}">${st}</span></td>`) +
-    `<td class="num"><b style="font-weight:600">${rp(total(o))}</b></td>` + (del ? `<td><button class="icon-btn" data-del="${o.id}" aria-label="Hapus ${o.id}">✕</button></td>` : "") + `</tr>`;
+    `<td class="num"><b style="font-weight:600">${rp(total(o))}</b></td><td class="act"><button class="doc-btn" data-inv="${o.id}" aria-label="Invoice atau kuitansi ${o.id}" title="Invoice / kuitansi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Invoice</span></button>` + (del ? `<button class="icon-btn" data-del="${o.id}" aria-label="Hapus ${o.id}">✕</button>` : "") + `</td></tr>`;
 }
 const fmtDate = d => `${+d.slice(8)} ${BULAN[+d.slice(5,7)-1]} ${d.slice(0,4)}`;
 function sortedOrders(){ return [...db.orders].sort((a,b)=> b.d.localeCompare(a.d) || b.id.localeCompare(a.id, undefined, {numeric:true})); }
 function renderRecent(){
   const os = sortedOrders().filter(chOk).slice(0,6);
-  $("#recent").innerHTML = os.length ? `<table><thead><tr><th>Pelanggan</th><th>Barang</th><th>Saluran</th><th>Status</th><th class="num">Total</th></tr></thead><tbody>${os.map(o=>orderRow(o,false)).join("")}</tbody></table>` : `<div class="empty">Belum ada pesanan. Klik <b>Pesanan baru</b> untuk mulai.</div>`;
+  $("#recent").innerHTML = os.length ? `<table><thead><tr><th>Pelanggan</th><th>Barang</th><th>Saluran</th><th>Status</th><th class="num">Total</th><th></th></tr></thead><tbody>${os.map(o=>orderRow(o,false)).join("")}</tbody></table>` : `<div class="empty">Belum ada pesanan. Klik <b>Pesanan baru</b> untuk mulai.</div>`;
 }
 
 /* ---------- Orders view ---------- */
@@ -636,7 +688,255 @@ $("#orderForm").addEventListener("submit", e => {
   if (o.st !== "batal") for (const [pid,q] of it) { const p = prodById(pid); if (p) p.stock = Math.max(0, p.stock - q); }
   state.month = o.d.slice(0,7); state.year = +o.d.slice(0,4);
   save(); render();
+  if ($("#openInvAfter").checked) setTimeout(() => openInvoice(o.id), 50);
 });
+
+/* ---------- Invoice / Kuitansi / Struk ---------- */
+// One layout (list of draw ops, in PDF points) rendered to both PDF and PNG.
+const HV  = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+const HVB = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
+const WIN = {"–":"\x96","—":"\x97","‘":"\x91","’":"\x92","“":"\x93","”":"\x94","•":"\x95","€":"\x80"};
+const clean = s => String(s ?? "").replace(/[\r\n\t]+/g," ").replace(/[^\x20-\xFF]/g, ch => WIN[ch] || "?");
+const tw = (s, size, bold) => { let w = 0; for (const ch of clean(s)) { const c = ch.charCodeAt(0); w += (c >= 32 && c <= 126 ? (bold ? HVB : HV)[c-32] : 556); } return w * size / 1000; };
+function wrap(s, size, bold, maxW){
+  const out = []; let line = "";
+  for (const word of clean(s).split(" ")) {
+    const t = line ? line + " " + word : word;
+    if (tw(t, size, bold) <= maxW) { line = t; continue; }
+    if (line) out.push(line);
+    line = word;
+    while (tw(line, size, bold) > maxW && line.length > 1) { let k = line.length; while (k > 1 && tw(line.slice(0,k), size, bold) > maxW) k--; out.push(line.slice(0,k)); line = line.slice(k); }
+  }
+  if (line || !out.length) out.push(line);
+  return out;
+}
+function terbilang(n){
+  const a = ["","satu","dua","tiga","empat","lima","enam","tujuh","delapan","sembilan","sepuluh","sebelas"];
+  const f = n => { n = Math.floor(n);
+    if (n < 12) return a[n]; if (n < 20) return f(n-10) + " belas"; if (n < 100) return f(n/10) + " puluh " + f(n%10);
+    if (n < 200) return "seratus " + f(n-100); if (n < 1000) return f(n/100) + " ratus " + f(n%100);
+    if (n < 2000) return "seribu " + f(n-1000); if (n < 1e6) return f(n/1000) + " ribu " + f(n%1000);
+    if (n < 1e9) return f(n/1e6) + " juta " + f(n%1e6); if (n < 1e12) return f(n/1e9) + " miliar " + f(n%1e9);
+    return f(n/1e12) + " triliun " + f(n%1e12); };
+  const s = (Math.floor(n) === 0 ? "nol" : f(n)).replace(/\s+/g," ").trim() + " rupiah";
+  return s[0].toUpperCase() + s.slice(1);
+}
+const STATUS_DOC = {lunas:{t:"LUNAS",c:"#0b7a2a",bg:"#e3f3e7"}, proses:{t:"BELUM LUNAS",c:"#b54708",bg:"#fef0c7"}, batal:{t:"DIBATALKAN",c:"#b42318",bg:"#fbe7e5"}};
+const INK = "#1a1a1a", GREY = "#6b6b6b", LINE = "#dcdcd8", SOFT = "#f4f4f1";
+function docData(o){
+  const inv = db.inv || {};
+  return { o, inv, store: db.store || "Toko", st: STATUS_DOC[o.st],
+    items: o.it.map(([pid,q,p]) => ({name: prodById(pid)?.name || "Produk", q, p, sub: q*p})),
+    tot: total(o), u: units(o) };
+}
+function Doc(w){ const ops = []; return { w, h: 0, ops,
+  text(x, y, str, s=10, o={}){ ops.push({t:"text", x, y, str: clean(str), s, b: !!o.b, c: o.c || INK, al: o.al || "l"}); },
+  rect(x, y, w, h, o={}){ ops.push({t:"rect", x, y, w, h, fill: o.fill, stroke: o.stroke, lw: o.lw || 1, r: o.r || 0}); },
+  line(x1, y1, x2, y2, o={}){ ops.push({t:"line", x1, y1, x2, y2, c: o.c || LINE, lw: o.lw || 1, dash: o.dash}); } }; }
+
+function buildInvoice(o){
+  const D = docData(o), W = 595, H = 842, M = 48, d = Doc(W); d.h = H;
+  // header
+  d.text(M, 66, D.store, 20, {b:1});
+  let ly = 84;
+  for (const l of wrap(D.inv.addr || "", 9.5, false, 270)) if (l) { d.text(M, ly, l, 9.5, {c:GREY}); ly += 13; }
+  if (D.inv.phone) { d.text(M, ly, "Telp/WA: " + D.inv.phone, 9.5, {c:GREY}); ly += 13; }
+  d.text(W-M, 68, "INVOICE", 26, {b:1, al:"r"});
+  d.text(W-M, 88, "No. " + o.id, 10, {al:"r"});
+  d.text(W-M, 102, "Tanggal: " + fmtDate(o.d), 10, {al:"r", c:GREY});
+  let y = Math.max(ly, 112) + 10;
+  d.line(M, y, W-M, y);
+  y += 28;
+  d.text(M, y, "DITAGIHKAN KEPADA", 8.5, {b:1, c:GREY});
+  d.text(M, y+18, o.c, 13, {b:1});
+  d.text(M, y+33, "Pembelian via " + CH_LABEL[o.ch], 9.5, {c:GREY});
+  const bw = tw(D.st.t, 11, true) + 28;
+  d.rect(W-M-bw, y-6, bw, 26, {fill:D.st.bg, r:13});
+  d.text(W-M-bw/2, y+11, D.st.t, 11, {b:1, c:D.st.c, al:"c"});
+  y += 56;
+  // table
+  const cNo = M+12, cName = M+38, cQty = W-M-205, cPrice = W-M-112, cSub = W-M-12, nameW = cQty - 40 - cName;
+  d.rect(M, y, W-2*M, 26, {fill:INK, r:5});
+  [["No",cNo,"l"],["Barang",cName,"l"],["Jml",cQty,"r"],["Harga",cPrice,"r"],["Subtotal",cSub,"r"]].forEach(([t,x,al]) => d.text(x, y+17, t, 9.5, {b:1, c:"#ffffff", al}));
+  y += 26;
+  D.items.forEach((it, i) => {
+    const lines = wrap(it.name, 10, false, nameW), rh = 14 + lines.length*12;
+    if (i % 2) d.rect(M, y, W-2*M, rh, {fill:SOFT});
+    d.text(cNo, y+18, String(i+1), 10, {c:GREY});
+    lines.forEach((l,k) => d.text(cName, y+18+k*12, l, 10));
+    d.text(cQty, y+18, fmt(it.q), 10, {al:"r"});
+    d.text(cPrice, y+18, rp(it.p), 10, {al:"r"});
+    d.text(cSub, y+18, rp(it.sub), 10, {al:"r", b:1});
+    y += rh;
+  });
+  d.line(M, y, W-M, y, {c:INK});
+  // totals
+  let ty = y + 22;
+  d.text(W-M-220, ty, "Subtotal", 10, {c:GREY}); d.text(cSub, ty, rp(D.tot), 10, {al:"r"});
+  ty += 17;
+  d.text(W-M-220, ty, "Jumlah barang", 10, {c:GREY}); d.text(cSub, ty, fmt(D.u) + " pcs", 10, {al:"r"});
+  ty += 12;
+  d.rect(W-M-232, ty, 232, 36, {fill:INK, r:7});
+  d.text(W-M-220, ty+23, "TOTAL", 11, {b:1, c:"#ffffff"});
+  d.text(cSub, ty+24, rp(D.tot), 15, {b:1, c:"#ffffff", al:"r"});
+  ty += 36;
+  // terbilang (left of totals)
+  let by = y + 22;
+  d.text(M, by, "TERBILANG", 8.5, {b:1, c:GREY});
+  for (const l of wrap(terbilang(D.tot), 10, false, 250)) { by += 14; d.text(M, by, l, 10); }
+  y = Math.max(ty, by) + 30;
+  // payment info
+  const pay = (D.inv.pay || "").split(/\n/).flatMap(l => wrap(l, 10, false, W-2*M-32));
+  if (pay.some(Boolean)) {
+    const h = 34 + pay.length*14;
+    d.rect(M, y, W-2*M, h, {fill:SOFT, r:8});
+    d.text(M+16, y+22, "Info pembayaran", 9.5, {b:1});
+    pay.forEach((l,k) => d.text(M+16, y+40+k*14, l, 10, {c:"#333333"}));
+    y += h + 20;
+  }
+  // footer
+  const note = D.inv.note || `Terima kasih telah berbelanja di ${D.store}!`;
+  let fy = Math.max(y + 20, H - 92);
+  for (const l of wrap(note, 11, true, W-2*M)) { d.text(W/2, fy, l, 11, {b:1, al:"c"}); fy += 15; }
+  d.line(M, H-56, W-M, H-56);
+  d.text(W/2, H-40, "Invoice ini dibuat secara elektronik dan sah tanpa tanda tangan.", 8.5, {c:GREY, al:"c"});
+  return d;
+}
+
+function buildKuitansi(o){
+  const D = docData(o), W = 595, H = 380, M = 34, d = Doc(W); d.h = H;
+  d.rect(16, 16, W-32, H-32, {stroke:INK, lw:1.4, r:6});
+  d.rect(21, 21, W-42, H-42, {stroke:"#9a9a96", lw:0.5, r:4});
+  d.text(M+6, 62, "KUITANSI", 24, {b:1});
+  d.text(W-M-6, 52, "No. " + o.id, 11, {b:1, al:"r"});
+  d.text(W-M-6, 67, D.store + (D.inv.phone ? " · " + D.inv.phone : ""), 9, {al:"r", c:GREY});
+  d.line(M+6, 82, W-M-6, 82, {c:INK, lw:1});
+  const lx = M+6, cx = M+128, vx = M+140, vw = W-M-6-vx;
+  let y = 112;
+  d.text(lx, y, "Sudah terima dari", 10.5, {c:GREY}); d.text(cx, y, ":", 10.5); d.text(vx, y, o.c, 12, {b:1});
+  y += 28;
+  const tb = wrap(terbilang(D.tot), 11, true, vw-16);
+  d.text(lx, y, "Uang sejumlah", 10.5, {c:GREY}); d.text(cx, y, ":", 10.5);
+  d.rect(vx, y-15, vw, 10 + tb.length*15, {fill:SOFT, r:5});
+  tb.forEach((l,k) => d.text(vx+8, y+k*15, l, 11, {b:1}));
+  y += 14 + tb.length*15 + 8;
+  let pl = wrap("Pembelian " + D.items.map(it => it.name + (it.q>1 ? " x" + it.q : "")).join(", "), 10.5, false, vw);
+  if (pl.length > 3) { pl = pl.slice(0,3); pl[2] = pl[2].replace(/.{0,3}$/, "..."); }
+  d.text(lx, y, "Untuk pembayaran", 10.5, {c:GREY}); d.text(cx, y, ":", 10.5);
+  pl.forEach((l,k) => d.text(vx, y+k*14, l, 10.5));
+  // amount + signature
+  const ay = H - 108;
+  d.rect(lx, ay, 210, 44, {fill:INK, r:7});
+  d.text(lx+14, ay+29, rp(D.tot), 19, {b:1, c:"#ffffff"});
+  const sbw = tw(D.st.t, 9.5, true) + 20;
+  d.rect(lx, ay+52, sbw, 20, {fill:D.st.bg, r:10});
+  d.text(lx+sbw/2, ay+66, D.st.t, 9.5, {b:1, c:D.st.c, al:"c"});
+  const sx = W-M-96;
+  d.text(sx, ay-2, (D.inv.city ? D.inv.city + ", " : "") + fmtDate(o.d), 10, {al:"c"});
+  d.text(sx, ay+12, "Penerima,", 9.5, {al:"c", c:GREY});
+  d.line(sx-80, ay+62, sx+80, ay+62, {c:INK});
+  d.text(sx, ay+76, D.inv.signer || D.store, 10, {b:1, al:"c"});
+  return d;
+}
+
+function buildStruk(o){
+  const D = docData(o), W = 226, M = 14, cx = W/2, d = Doc(W), dash = [2.5, 2];
+  let y = 30;
+  for (const l of wrap(D.store, 13, true, W-2*M)) { d.text(cx, y, l, 13, {b:1, al:"c"}); y += 15; }
+  for (const l of wrap(D.inv.addr || "", 8, false, W-2*M)) if (l) { d.text(cx, y, l, 8, {al:"c", c:GREY}); y += 10; }
+  if (D.inv.phone) { d.text(cx, y, "Telp/WA " + D.inv.phone, 8, {al:"c", c:GREY}); y += 10; }
+  y += 4; d.line(M, y, W-M, y, {c:"#888888", dash}); y += 14;
+  const kv = (k, v, o={}) => { d.text(M, y, k, o.s || 8.5, {c: o.c || GREY, b:o.b}); const vl = wrap(v, o.s || 8.5, o.b, W-2*M-60); vl.forEach((l,i) => d.text(W-M, y+i*11, l, o.s || 8.5, {al:"r", b:o.b, c:o.vc})); y += Math.max(1, vl.length)*11 + (o.gap || 2); };
+  kv("No", o.id); kv("Tanggal", fmtDate(o.d)); kv("Pelanggan", o.c); kv("Via", CH_LABEL[o.ch]);
+  y += 2; d.line(M, y, W-M, y, {c:"#888888", dash}); y += 14;
+  for (const it of D.items) {
+    for (const l of wrap(it.name, 9, false, W-2*M)) { d.text(M, y, l, 9); y += 11; }
+    d.text(M, y, `${fmt(it.q)} x ${rp(it.p)}`, 8.5, {c:GREY}); d.text(W-M, y, rp(it.sub), 9, {al:"r"}); y += 15;
+  }
+  d.line(M, y-4, W-M, y-4, {c:"#888888", dash}); y += 10;
+  kv("Total item", fmt(D.u) + " pcs");
+  y += 3; kv("TOTAL", rp(D.tot), {s:11.5, b:1, c:INK, gap:6});
+  kv("Status", D.st.t, {b:1, vc:D.st.c, gap:4});
+  d.line(M, y, W-M, y, {c:"#888888", dash}); y += 14;
+  for (const raw of (D.inv.pay || "").split(/\n/)) for (const l of wrap(raw, 8, false, W-2*M)) if (l) { d.text(cx, y, l, 8, {al:"c", c:GREY}); y += 10; }
+  if (D.inv.pay) y += 6;
+  for (const l of wrap(D.inv.note || "Terima kasih telah berbelanja!", 9, true, W-2*M)) { d.text(cx, y, l, 9, {b:1, al:"c"}); y += 12; }
+  d.h = y + 18;
+  return d;
+}
+
+/* Renderers */
+const alX = (op) => op.al === "r" ? op.x - tw(op.str, op.s, op.b) : op.al === "c" ? op.x - tw(op.str, op.s, op.b)/2 : op.x;
+function toCanvas(doc, scale){
+  const cv = document.createElement("canvas"); cv.width = Math.round(doc.w*scale); cv.height = Math.round(doc.h*scale);
+  const g = cv.getContext("2d"); g.scale(scale, scale); g.fillStyle = "#ffffff"; g.fillRect(0, 0, doc.w, doc.h); g.textBaseline = "alphabetic";
+  for (const op of doc.ops) {
+    if (op.t === "rect") { g.beginPath(); if (op.r && g.roundRect) g.roundRect(op.x, op.y, op.w, op.h, op.r); else g.rect(op.x, op.y, op.w, op.h);
+      if (op.fill) { g.fillStyle = op.fill; g.fill(); } if (op.stroke) { g.strokeStyle = op.stroke; g.lineWidth = op.lw; g.stroke(); } }
+    else if (op.t === "line") { g.beginPath(); g.setLineDash(op.dash || []); g.strokeStyle = op.c; g.lineWidth = op.lw; g.moveTo(op.x1, op.y1); g.lineTo(op.x2, op.y2); g.stroke(); g.setLineDash([]); }
+    else { g.font = `${op.b ? "bold " : ""}${op.s}px Helvetica, Arial, "Liberation Sans", sans-serif`; g.fillStyle = op.c; g.fillText(op.str, alX(op), op.y); }
+  }
+  return cv;
+}
+function toPdf(doc){
+  const H = doc.h, n = v => +v.toFixed(2), col = h => { const x = parseInt(h.slice(1), 16); return [(x>>16&255)/255, (x>>8&255)/255, (x&255)/255].map(v => +v.toFixed(3)).join(" "); };
+  const rr = (x, y, w, h, r) => { y = H - y - h; if (!r) return `${n(x)} ${n(y)} ${n(w)} ${n(h)} re`; const k = 0.5523*r;
+    return `${n(x+r)} ${n(y)} m ${n(x+w-r)} ${n(y)} l ${n(x+w-r+k)} ${n(y)} ${n(x+w)} ${n(y+r-k)} ${n(x+w)} ${n(y+r)} c ${n(x+w)} ${n(y+h-r)} l ${n(x+w)} ${n(y+h-r+k)} ${n(x+w-r+k)} ${n(y+h)} ${n(x+w-r)} ${n(y+h)} c ${n(x+r)} ${n(y+h)} l ${n(x+r-k)} ${n(y+h)} ${n(x)} ${n(y+h-r+k)} ${n(x)} ${n(y+h-r)} c ${n(x)} ${n(y+r)} l ${n(x)} ${n(y+r-k)} ${n(x+r-k)} ${n(y)} ${n(x+r)} ${n(y)} c h`; };
+  let s = "";
+  for (const op of doc.ops) {
+    if (op.t === "rect") { const p = rr(op.x, op.y, op.w, op.h, op.r);
+      if (op.fill) s += `${col(op.fill)} rg ${p} f\n`; if (op.stroke) s += `${col(op.stroke)} RG ${n(op.lw)} w ${p} S\n`; }
+    else if (op.t === "line") s += `${col(op.c)} RG ${n(op.lw)} w ${op.dash ? `[${op.dash.join(" ")}] 0 d` : "[] 0 d"} ${n(op.x1)} ${n(H-op.y1)} m ${n(op.x2)} ${n(H-op.y2)} l S\n`;
+    else s += `BT /${op.b ? "F2" : "F1"} ${op.s} Tf ${col(op.c)} rg 1 0 0 1 ${n(alX(op))} ${n(H-op.y)} Tm (${op.str.replace(/[\\()]/g, m => "\\" + m)}) Tj ET\n`;
+  }
+  const objs = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n(doc.w)} ${n(H)}] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>`,
+    `<< /Length ${s.length} >>\nstream\n${s}endstream`,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
+    `<< /Producer (Dashboard Jualan) /Title (${clean(doc.title || "Dokumen").replace(/[\\()]/g, m => "\\" + m)}) >>`
+  ];
+  let out = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n"; const offs = [];
+  objs.forEach((o, i) => { offs.push(out.length); out += `${i+1} 0 obj\n${o}\nendobj\n`; });
+  const xref = out.length;
+  out += `xref\n0 ${objs.length+1}\n0000000000 65535 f \n` + offs.map(o => String(o).padStart(10,"0") + " 00000 n \n").join("");
+  out += `trailer\n<< /Size ${objs.length+1} /Root 1 0 R /Info 7 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  return new Blob([Uint8Array.from(out, c => c.charCodeAt(0) & 255)], {type:"application/pdf"});
+}
+
+/* Dialog */
+const DOC_TYPES = {invoice:{label:"Invoice", build:buildInvoice, scale:2.2}, kuitansi:{label:"Kuitansi", build:buildKuitansi, scale:2.2}, struk:{label:"Struk", build:buildStruk, scale:3.6}};
+const invState = { id:null, type:"invoice" };
+function currentDoc(){ const o = db.orders.find(x => x.id === invState.id); if (!o) return null; const d = DOC_TYPES[invState.type].build(o); d.title = `${DOC_TYPES[invState.type].label} ${o.id}`; d.o = o; return d; }
+function docName(d, ext){ const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""); return `${invState.type}-${d.o.id}-${slug(d.o.c) || "pelanggan"}.${ext}`; }
+function renderInvoicePreview(){
+  const d = currentDoc(); if (!d) return;
+  const cv = toCanvas(d, 2); cv.className = "inv-canvas"; cv.setAttribute("role","img"); cv.setAttribute("aria-label", d.title + " untuk " + d.o.c);
+  $("#invPreview").replaceChildren(cv);
+  $("#invPreview").dataset.type = invState.type;
+  $$("#invTypes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.type === invState.type));
+  $("#invTitle").textContent = `${d.o.id} · ${d.o.c}`;
+  $("#invWarn").hidden = !(invState.type === "kuitansi" && d.o.st !== "lunas");
+}
+function openInvoice(id){
+  invState.id = id;
+  const inv = db.inv || {};
+  for (const k of ["addr","phone","pay","note","city","signer"]) $("#inv_"+k).value = inv[k] || "";
+  $("#invShare").hidden = !(navigator.canShare && navigator.canShare({files:[new File([""], "x.png", {type:"image/png"})]}));
+  renderInvoicePreview();
+  if (!$("#invDlg").open) $("#invDlg").showModal();
+}
+const pngBlob = d => new Promise(res => toCanvas(d, DOC_TYPES[invState.type].scale).toBlob(res, "image/png"));
+$("#invTypes").onclick = e => { const b = e.target.closest("[data-type]"); if (b) { invState.type = b.dataset.type; renderInvoicePreview(); } };
+$("#invPdf").onclick = () => { const d = currentDoc(); if (d) download(toPdf(d), docName(d, "pdf")); };
+$("#invPng").onclick = async () => { const d = currentDoc(); if (d) download(await pngBlob(d), docName(d, "png")); };
+$("#invShare").onclick = async () => { const d = currentDoc(); if (!d) return; const f = new File([await pngBlob(d)], docName(d, "png"), {type:"image/png"});
+  try { await navigator.share({files:[f], title:d.title, text:`${d.title} - ${db.store}`}); } catch(e){} };
+$("#invClose").onclick = () => $("#invDlg").close();
+let invT; $("#invSettings").addEventListener("input", e => { const k = e.target.id?.replace("inv_",""); if (!k) return; db.inv = db.inv || {}; db.inv[k] = e.target.value; clearTimeout(invT); invT = setTimeout(() => { save(); renderInvoicePreview(); }, 250); });
+document.addEventListener("click", e => { const b = e.target.closest("[data-inv]"); if (b) openInvoice(b.dataset.inv); });
 
 /* ---------- Events ---------- */
 $$("nav button").forEach(b => b.onclick = () => go(b.dataset.view));
