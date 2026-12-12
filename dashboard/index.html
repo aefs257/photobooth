@@ -387,6 +387,8 @@ th{border-bottom-color:var(--line)}
 
   <footer style="margin-top:28px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:var(--mute);font-size:12.5px">
     <span>Data tersimpan di browser ini saja (localStorage). Ekspor Excel untuk cadangan. Ekspor mengikuti filter di halaman Pesanan.</span>
+    <button class="link" id="backupBtn">Cadangkan data (.json)</button>
+    <button class="link" id="restoreBtn">Pulihkan dari cadangan</button><input type="file" id="restoreFile" accept=".json,application/json" hidden>
     <button class="link" id="loadDemo">Muat data contoh</button>
     <button class="link" id="wipe">Hapus semua data</button>
   </footer>
@@ -1018,6 +1020,24 @@ $("#invShare").onclick = async () => { const d = currentDoc(); if (!d) return; c
 $("#invClose").onclick = () => $("#invDlg").close();
 let invT; $("#invSettings").addEventListener("input", e => { const k = e.target.id?.replace("inv_",""); if (!k) return; db.inv = db.inv || {}; db.inv[k] = e.target.value; clearTimeout(invT); invT = setTimeout(() => { save(); renderInvoicePreview(); }, 250); });
 document.addEventListener("click", e => { const b = e.target.closest("[data-inv]"); if (b) openInvoice(b.dataset.inv); });
+
+
+/* ---------- Backup / restore (to move data between devices or domains) ---------- */
+$("#backupBtn").onclick = () => {
+  const slug = (db.store || "toko").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  download(new Blob([JSON.stringify({app:"dashboard-jualan", version:1, saved:new Date().toISOString(), data:db})], {type:"application/json"}), `cadangan-${slug}-${TODAY}.json`);
+};
+$("#restoreBtn").onclick = () => $("#restoreFile").click();
+$("#restoreFile").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text()), d = j && j.data ? j.data : j;
+    if (!d || !Array.isArray(d.orders) || !Array.isArray(d.products)) throw new Error("format");
+    if (!confirm(`Pulihkan ${d.orders.length.toLocaleString("id-ID")} pesanan dan ${d.products.length} produk dari file ini? Data yang ada sekarang di browser ini akan diganti.`)) return;
+    db = d; save(); state.month = TODAY.slice(0,7); state.year = +TODAY.slice(0,4); render();
+    alert("Data berhasil dipulihkan.");
+  } catch(err) { alert("File ini bukan file cadangan dashboard yang valid."); }
+};
 
 /* ---------- Events ---------- */
 $$("nav button").forEach(b => b.onclick = () => go(b.dataset.view));
