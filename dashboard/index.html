@@ -196,7 +196,7 @@ label.f input,label.f select{background:var(--card2);border:1px solid var(--line
     <button class="primary" id="sAdd" aria-label="Tambah pesanan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="tip">Tambah pesanan</span></button>
     <button id="sSearch" aria-label="Cari pesanan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="tip">Cari pesanan</span></button>
     <button id="sProduct" aria-label="Tambah produk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg><span class="tip">Tambah produk</span></button>
-    <button id="sExport" aria-label="Ekspor CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span class="tip">Ekspor CSV</span></button>
+    <button id="sExport" aria-label="Ekspor Excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span class="tip">Ekspor Excel</span></button>
     <button id="sTheme" aria-label="Mode gelap/terang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span class="tip">Mode gelap/terang</span></button>
   </aside>
 
@@ -257,7 +257,7 @@ label.f input,label.f select{background:var(--card2);border:1px solid var(--line
 
   <!-- ORDERS -->
   <main class="view" id="v-orders" hidden>
-    <div class="title-row"><h1>Pesanan</h1><div style="display:flex;gap:8px"><button class="btn" id="exportCsv">Ekspor CSV</button><button class="btn dark" id="addOrder2">Pesanan baru</button></div></div>
+    <div class="title-row"><h1>Pesanan</h1><div style="display:flex;gap:8px"><button class="btn ghost" id="exportCsv" title="CSV dengan pemisah titik koma">CSV</button><button class="btn" id="exportXlsx">Ekspor Excel</button><button class="btn dark" id="addOrder2">Pesanan baru</button></div></div>
     <div class="card">
       <div class="filters">
         <label class="sr" for="oSearch">Cari</label><input type="search" id="oSearch" placeholder="Cari pelanggan, produk, atau nomor pesanan">
@@ -286,7 +286,7 @@ label.f input,label.f select{background:var(--card2);border:1px solid var(--line
   </main>
 
   <footer style="margin-top:28px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:var(--mute);font-size:12.5px">
-    <span>Data tersimpan di browser ini saja (localStorage). Ekspor CSV untuk cadangan.</span>
+    <span>Data tersimpan di browser ini saja (localStorage). Ekspor Excel untuk cadangan. Ekspor mengikuti filter di halaman Pesanan.</span>
     <button class="link" id="loadDemo">Muat data contoh</button>
     <button class="link" id="wipe">Hapus semua data</button>
   </footer>
@@ -365,7 +365,7 @@ function seed(){
 function blank(){ return {store:"Toko Saya", target:30000000, products:[], orders:[], demo:false}; }
 function load(){ try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.orders)) return d; } catch(e){} return seed(); }
 let db = load();
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e){ alert("Penyimpanan browser penuh. Ekspor CSV lalu hapus data lama."); } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e){ alert("Penyimpanan browser penuh. Ekspor Excel lalu hapus data lama."); } }
 save();
 
 const prodById = id => db.products.find(p => p.id === id);
@@ -549,10 +549,13 @@ function renderRecent(){
 
 /* ---------- Orders view ---------- */
 const PAGE = 25;
-function renderOrders(){
+function filteredOrders(){
   const q = $("#oSearch").value.trim().toLowerCase(), m = $("#oMonth").value, ch = $("#oCh").value, st = $("#oSt").value;
-  const os = sortedOrders().filter(o => (m==="all"||o.d.startsWith(m)) && (ch==="all"||o.ch===ch) && (st==="all"||o.st===st) &&
+  return sortedOrders().filter(o => (m==="all"||o.d.startsWith(m)) && (ch==="all"||o.ch===ch) && (st==="all"||o.st===st) &&
     (!q || o.c.toLowerCase().includes(q) || o.id.toLowerCase().includes(q) || o.it.some(([pid]) => (prodById(pid)?.name||"").toLowerCase().includes(q))));
+}
+function renderOrders(){
+  const os = filteredOrders();
   const pages = Math.max(1, Math.ceil(os.length/PAGE)); state.page = Math.min(state.page, pages-1);
   const slice = os.slice(state.page*PAGE, state.page*PAGE+PAGE);
   const sum = os.filter(valid).reduce((a,o)=>a+total(o),0);
@@ -656,13 +659,157 @@ function addProduct(){ db.products.push({id:"p"+uid(), name:"Produk baru", price
 $("#addProduct").onclick = addProduct; $("#sProduct").onclick = addProduct;
 $("#productTable").addEventListener("change", e => { const t = e.target, p = prodById(t.dataset.id); if (!p) return; const k = t.dataset.pf; p[k] = (k==="price"||k==="stock") ? parseNum(t.value) : t.value.trim(); save(); renderProducts(); });
 $("#productTable").addEventListener("click", e => { const id = e.target.closest("[data-pdel]")?.dataset.pdel; if (id && confirm("Hapus produk ini? Pesanan lama tetap tersimpan.")) { db.products = db.products.filter(p=>p.id!==id); save(); renderProducts(); } });
-function exportCsv(){
-  const rows = [["No","Tanggal","Saluran","Pelanggan","Produk","Jumlah","Harga","Subtotal","Status"]];
-  for (const o of sortedOrders()) for (const [pid,q,p] of o.it) rows.push([o.id,o.d,o.ch,o.c,prodById(pid)?.name||"",q,p,q*p,o.st]);
-  const csv = "﻿" + rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download = `penjualan-${TODAY}.csv`; a.click(); URL.revokeObjectURL(a.href);
+/* ---------- Export: Excel (.xlsx) & CSV ---------- */
+const ST_LABEL = {lunas:"Lunas", proses:"Diproses", batal:"Batal"};
+const CH_LABEL = {online:"Online", toko:"Toko"};
+function exportScope(){
+  // Follows the filters on the Pesanan page (default: all orders)
+  const os = filteredOrders().slice().reverse(); // oldest first
+  const m = $("#oMonth").value;
+  return {os, tag: m && m !== "all" ? m : TODAY};
 }
-$("#exportCsv").onclick = exportCsv; $("#sExport").onclick = exportCsv;
+const xesc = s => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const colL = i => (i >= 26 ? String.fromCharCode(64 + Math.floor(i/26)) : "") + String.fromCharCode(65 + i%26);
+const xlDate = d => (Date.UTC(+d.slice(0,4), +d.slice(5,7)-1, +d.slice(8,10)) - Date.UTC(1899,11,30)) / 864e5;
+/* style ids: 1 header, 2 date, 3 rupiah, 4 integer, 5 title, 6 bold rupiah, 7 bold text, 8 bold integer, 9 note */
+function sheetXml({cols, rows, filter, title, note}){
+  let r = 0, out = "";
+  const cell = (c, i, rn) => {
+    if (c == null || c === "") return "";
+    const ref = colL(i) + rn;
+    if (typeof c === "object") {
+      const s = c.s ? ` s="${c.s}"` : "";
+      if (c.f) return `<c r="${ref}"${s}><f>${xesc(c.f)}</f>${c.v!=null?`<v>${c.v}</v>`:""}</c>`;
+      return typeof c.v === "number" ? `<c r="${ref}"${s}><v>${c.v}</v></c>` : `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${xesc(c.v)}</t></is></c>`;
+    }
+    return typeof c === "number" ? `<c r="${ref}"><v>${c}</v></c>` : `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xesc(c)}</t></is></c>`;
+  };
+  const row = (cells, ht) => { r++; out += `<row r="${r}"${ht?` ht="${ht}" customHeight="1"`:""}>${cells.map((c,i)=>cell(c,i,r)).join("")}</row>`; };
+  if (title) { row([{v:title, s:5}], 24); row([{v:note||"", s:9}]); row([]); }
+  const headRow = r + 1;
+  row(cols.map(c => ({v:c.h, s:c.n?10:c.i?12:1})), 22);
+  for (const x of rows) row(x);
+  const last = r;
+  const views = `<sheetViews><sheetView workbookViewId="0"${title?"":' tabSelected="1"'}><pane ySplit="${headRow}" topLeftCell="A${headRow+1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>`;
+  const colXml = `<cols>${cols.map((c,i)=>`<col min="${i+1}" max="${i+1}" width="${c.w}" customWidth="1"/>`).join("")}</cols>`;
+  const af = filter ? `<autoFilter ref="A${headRow}:${colL(cols.length-1)}${filter.lastData}"/>` : "";
+  return {xml:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>${views}<sheetFormatPr defaultRowHeight="18"/>${colXml}<sheetData>${out}</sheetData>${af}<pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`, headRow, last};
+}
+async function buildWorkbook(os){
+  const store = db.store || "Toko";
+  // Sheet 1: per order
+  const s1rows = os.map(o => [o.id, {v:xlDate(o.d), s:2}, CH_LABEL[o.ch], o.c,
+    o.it.map(([pid,q]) => (prodById(pid)?.name || "Produk dihapus") + (q>1?` ×${q}`:"")).join(", "),
+    {v:units(o), s:4}, {v:total(o), s:3}, {v:ST_LABEL[o.st], s:11}]);
+  const n1 = s1rows.length, first1 = 2, last1 = n1 + 1;
+  const sumOk = os.filter(valid).reduce((a,o)=>a+total(o),0), unitOk = os.filter(valid).reduce((a,o)=>a+units(o),0);
+  if (n1) {
+    s1rows.push([]);
+    s1rows.push([{v:"TOTAL (tanpa pesanan batal)", s:7}, "", "", "", "",
+      {f:`SUMIF(H${first1}:H${last1},"<>Batal",F${first1}:F${last1})`, v:unitOk, s:8},
+      {f:`SUMIF(H${first1}:H${last1},"<>Batal",G${first1}:G${last1})`, v:sumOk, s:6}, ""]);
+  }
+  const sh1 = sheetXml({cols:[{h:"No. Pesanan",w:13},{h:"Tanggal",w:13},{h:"Saluran",w:10},{h:"Pelanggan",w:24},{h:"Barang",w:48},{h:"Unit",w:8,n:1},{h:"Total",w:16,n:1},{h:"Status",w:13,i:1}], rows:s1rows, filter: n1 ? {lastData:last1} : null});
+
+  // Sheet 2: item lines
+  const s2rows = [];
+  for (const o of os) for (const [pid,q,p] of o.it) { const pr = prodById(pid);
+    s2rows.push([o.id, {v:xlDate(o.d), s:2}, CH_LABEL[o.ch], o.c, pr?.name || "Produk dihapus", pr?.cat || "", {v:q, s:4}, {v:p, s:3}, {f:`G${s2rows.length+2}*H${s2rows.length+2}`, v:q*p, s:3}, {v:ST_LABEL[o.st], s:11}]); }
+  const last2 = s2rows.length + 1;
+  const sh2 = sheetXml({cols:[{h:"No. Pesanan",w:13},{h:"Tanggal",w:13},{h:"Saluran",w:10},{h:"Pelanggan",w:24},{h:"Produk",w:26},{h:"Kategori",w:12},{h:"Jumlah",w:9,n:1},{h:"Harga Satuan",w:15,n:1},{h:"Subtotal",w:16,n:1},{h:"Status",w:13,i:1}], rows:s2rows, filter: s2rows.length ? {lastData:last2} : null});
+
+  // Sheet 3: monthly summary (excluding cancelled)
+  const mm = new Map();
+  for (const o of os) { if (!valid(o)) continue; const k = o.d.slice(0,7); const e = mm.get(k) || {n:0,u:0,on:0,tk:0}; e.n++; e.u += units(o); e[o.ch==="online"?"on":"tk"] += total(o); mm.set(k,e); }
+  const keys = [...mm.keys()].sort();
+  const T = 4; // header row of sheet 3 (after title, note, blank)
+  const s3rows = keys.map((k,i) => { const e = mm.get(k), r = T+1+i;
+    return [monthLabel(k), {v:e.n, s:4}, {v:e.u, s:4}, {v:e.on, s:3}, {v:e.tk, s:3}, {f:`D${r}+E${r}`, v:e.on+e.tk, s:3}, {f:`IF(B${r}=0,0,F${r}/B${r})`, v:e.n?(e.on+e.tk)/e.n:0, s:3}]; });
+  if (keys.length) { const a = T+1, b = T+keys.length, tot = keys.reduce((s,k)=>{const e=mm.get(k);s.n+=e.n;s.u+=e.u;s.on+=e.on;s.tk+=e.tk;return s;},{n:0,u:0,on:0,tk:0});
+    s3rows.push([{v:"TOTAL", s:7}, {f:`SUM(B${a}:B${b})`, v:tot.n, s:8}, {f:`SUM(C${a}:C${b})`, v:tot.u, s:8}, {f:`SUM(D${a}:D${b})`, v:tot.on, s:6}, {f:`SUM(E${a}:E${b})`, v:tot.tk, s:6}, {f:`SUM(F${a}:F${b})`, v:tot.on+tot.tk, s:6}, {f:`IF(B${b+1}=0,0,F${b+1}/B${b+1})`, v:tot.n?(tot.on+tot.tk)/tot.n:0, s:6}]); }
+  const range = os.length ? `${fmtDate(os[0].d)} – ${fmtDate(os[os.length-1].d)}` : "Tidak ada data";
+  const sh3 = sheetXml({title:`Laporan Penjualan ${store}`, note:`Periode ${range} · dibuat ${fmtDate(TODAY)} · pesanan batal tidak dihitung`,
+    cols:[{h:"Bulan",w:18},{h:"Pesanan",w:10,n:1},{h:"Unit",w:9,n:1},{h:"Online",w:16,n:1},{h:"Toko",w:16,n:1},{h:"Total Omzet",w:17,n:1},{h:"Rata-rata/Pesanan",w:19,n:1}], rows:s3rows});
+
+  const sheets = [["Ringkasan", sh3], ["Pesanan", sh1], ["Rincian Barang", sh2]];
+  const defs = [];
+  if (n1) defs.push(`<definedName name="_xlnm._FilterDatabase" localSheetId="1" hidden="1">'Pesanan'!$A$1:$H$${last1}</definedName>`);
+  if (s2rows.length) defs.push(`<definedName name="_xlnm._FilterDatabase" localSheetId="2" hidden="1">'Rincian Barang'!$A$1:$J$${last2}</definedName>`);
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<numFmts count="2"><numFmt numFmtId="164" formatCode="d mmm yyyy"/><numFmt numFmtId="165" formatCode="&quot;Rp&quot;#,##0"/></numFmts>
+<fonts count="4"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="14"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><i/><sz val="10"/><color rgb="FF6B6B6B"/><name val="Calibri"/><family val="2"/></font></fonts>
+<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F1F1F"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF2F2F0"/><bgColor indexed="64"/></patternFill></fill></fills>
+<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top style="thin"><color rgb="FF999999"/></top><bottom style="thin"><color rgb="FF999999"/></bottom><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="13"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf>
+<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="left"/></xf>
+<xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+<xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="165" fontId="3" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/>
+<xf numFmtId="0" fontId="3" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+<xf numFmtId="3" fontId="3" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/>
+<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="2"/></xf>
+<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="left" vertical="center" indent="2"/></xf></cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`.replace('<fonts count="4">','<fonts count="5">');
+  const files = [
+    ["[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`],
+    ["_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ["xl/workbook.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="0"/></bookViews><sheets>${sheets.map(([n],i)=>`<sheet name="${n}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets>${defs.length?`<definedNames>${defs.join("")}</definedNames>`:""}<calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`],
+    ["xl/_rels/workbook.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ["xl/styles.xml", styles],
+    ...sheets.map(([,s],i) => [`xl/worksheets/sheet${i+1}.xml`, s.xml.replace(' tabSelected="1"', "")])
+  ];
+  // first sheet (Ringkasan) is the selected tab
+  files[5][1] = files[5][1].replace('<sheetView workbookViewId="0"', '<sheetView tabSelected="1" workbookViewId="0"');
+  return await zipStore(files);
+}
+/* Minimal ZIP writer (no compression) */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n=0;n<256;n++){ let c=n; for (let k=0;k<8;k++) c = c&1 ? 0xEDB88320^(c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
+const crc32 = b => { let c = 0xFFFFFFFF; for (let i=0;i<b.length;i++) c = CRC_T[(c^b[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; };
+async function deflate(data){
+  if (typeof CompressionStream === "undefined") return null;
+  try { const cs = new CompressionStream("deflate-raw"); const out = new Response(new Blob([data]).stream().pipeThrough(cs)).arrayBuffer(); return new Uint8Array(await out); } catch(e){ return null; }
+}
+async function zipStore(files){
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  const now = new Date(), dt = ((now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1)), dd = (((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate());
+  for (const [name, text] of files) {
+    const nb = enc.encode(name), raw = enc.encode(text), crc = crc32(raw), z = await deflate(raw);
+    const method = z && z.length < raw.length ? 8 : 0, data = method ? z : raw;
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(6,0x0800,true); h.setUint16(8,method,true); h.setUint16(10,dt,true); h.setUint16(12,dd,true);
+    h.setUint32(14,crc,true); h.setUint32(18,data.length,true); h.setUint32(22,raw.length,true); h.setUint16(26,nb.length,true); h.setUint16(28,0,true);
+    parts.push(new Uint8Array(h.buffer), nb, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true); c.setUint16(8,0x0800,true); c.setUint16(10,method,true); c.setUint16(12,dt,true); c.setUint16(14,dd,true);
+    c.setUint32(16,crc,true); c.setUint32(20,data.length,true); c.setUint32(24,raw.length,true); c.setUint16(28,nb.length,true); c.setUint32(42,off,true);
+    central.push(new Uint8Array(c.buffer), nb);
+    off += 30 + nb.length + data.length;
+  }
+  const csize = central.reduce((a,b)=>a+b.length,0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true); e.setUint16(8,files.length,true); e.setUint16(10,files.length,true); e.setUint32(12,csize,true); e.setUint32(16,off,true);
+  return new Blob([...parts, ...central, new Uint8Array(e.buffer)], {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+function download(blob, name){ const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+async function exportXlsx(){
+  const {os, tag} = exportScope();
+  if (!os.length) { alert("Tidak ada pesanan untuk diekspor."); return; }
+  const slug = (db.store || "toko").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  download(await buildWorkbook(os), `penjualan-${slug}-${tag}.xlsx`);
+}
+function exportCsv(){
+  // Semicolon-separated: opens in separate columns in Excel with Indonesian regional settings
+  const {os, tag} = exportScope();
+  const rows = [["No. Pesanan","Tanggal","Saluran","Pelanggan","Produk","Kategori","Jumlah","Harga Satuan","Subtotal","Status"]];
+  for (const o of os) for (const [pid,q,p] of o.it) { const pr = prodById(pid); rows.push([o.id, `${o.d.slice(8)}/${o.d.slice(5,7)}/${o.d.slice(0,4)}`, CH_LABEL[o.ch], o.c, pr?.name||"Produk dihapus", pr?.cat||"", q, p, q*p, ST_LABEL[o.st]]); }
+  const csv = "﻿" + rows.map(r => r.map(v => typeof v === "number" ? v : `"${String(v).replace(/"/g,'""')}"`).join(";")).join("\r\n");
+  download(new Blob([csv],{type:"text/csv;charset=utf-8"}), `penjualan-${tag}.csv`);
+}
+$("#exportXlsx").onclick = exportXlsx; $("#exportCsv").onclick = exportCsv; $("#sExport").onclick = exportXlsx;
 function setTheme(t){ document.documentElement.dataset.theme = t; localStorage.setItem(KEY+"-theme", t); }
 setTheme(localStorage.getItem(KEY+"-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 $("#sTheme").onclick = () => { setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"); };
